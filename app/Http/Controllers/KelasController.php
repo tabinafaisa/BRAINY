@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
@@ -16,20 +15,14 @@ use App\Models\Materi;
 
 class KelasController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-
-    //  untuk membuat kode unique
+    
     public function generateUniqueCode()
     {
 
         $characters = '0123456789QWERTYUIOPASDFGHJKLZXCVBNM';
         $charactersNumber = strlen($characters);
         $codeLength = 6;
-
         $code = '';
-
         while (strlen($code) < 6) {
             $position = rand(0, $charactersNumber - 1);
             $character  = $characters[$position];
@@ -48,31 +41,23 @@ class KelasController extends Controller
     {
         $kelass = Kelas::select('kelas.*', 'guru.nama as nama_guru')->join('guru', 'kelas.guru_id', '=', 'guru.id')->where('guru.user_id', Auth::user()->id)->get();
         foreach ($kelass as $kelas) {
-            $data_siswa = Kelassiswa::select('siswa.nama as nama_siswa')->join('siswa', 'kelas_siswa_detail.siswa_id', '=', 'siswa.id')->where('kelas_id', $kelas->id)->get();
+            $data_siswa = Kelassiswa::select('siswa.nama as nama_siswa')->
+            join('siswa', 'kelas_siswa_detail.siswa_id', '=', 'siswa.id')->
+            where('kelas_id', $kelas->id)->get();
             $kelas->banyak = $data_siswa->count();
         }
 
         return view('kelas.index', compact('kelass'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-
     // mengambil id guru dan dikimkan ke view kelas.create
     public function create()
     {
-        // $guru = Guru::join('users', 'guru.user_id', '=', 'users.id')->get();
-        // $guru = Guru::all();
         $guru = Guru::where('user_id', auth()->user()->id)->first();
         // return $guru;
         return view('kelas.create', ['guru' => $guru]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    // fungsi untuk menambahkan kelas
     public function store(Request $request)
     {
         // Create a new Kelas record
