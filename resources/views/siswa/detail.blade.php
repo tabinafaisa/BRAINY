@@ -21,6 +21,9 @@
             $isImage = in_array($ext, $imageExt);
 
             $modalId = "fileModal_" . $value->id;
+
+            // AMBIL NILAI
+            $nilai = \App\Models\Nilai::where('tugas_siswa_id', $value->id)->first();
         @endphp
 
         <section class="teacher__area pt-100 pb-90">
@@ -62,6 +65,15 @@
                                     <div class="teacher__bio">
                                         <p>{{ $value->deskripsi }}</p>
                                     </div>
+                                    @if ($nilai)
+                                        <div class="alert alert-success mt-3">
+                                            <strong>Nilai:</strong> {{ $nilai->skor }} / 100
+                                        </div>
+                                    @else
+                                        <div class="alert alert-warning mt-3">
+                                            Belum dinilai 
+                                        </div>
+                                    @endif
 
                                 </div>
                             </div>
@@ -88,11 +100,9 @@
                             @if ($isImage)
                                 <img src="{{ $fileUrl }}" class="img-fluid" style="max-height:400px; object-fit:contain;">
 
-
                             {{-- PREVIEW PDF --}}
                             @elseif ($ext === 'pdf')
                                 <iframe src="{{ $fileUrl }}" style="width:100%; height:500px; border:0;"></iframe>
-
 
                             {{-- FILE TIDAK BISA DI-PREVIEW --}}
                             @else

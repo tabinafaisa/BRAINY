@@ -37,25 +37,44 @@
                                 </div>
 
                                 <div class="teacher__follow mb-5">
-                                    <form action="{{ url('/guru/nilai') }}" method="POST">
-                                        @csrf
+                                    @php
+                                        $nilai = \App\Models\Nilai::where('tugas_siswa_id', $value->id)->first();
+                                    @endphp
+
+                                    @if ($nilai)
                                         <h5>Nilai:</h5>
-
                                         <div class="course__rating-inner d-flex align-items-center">
-                                            <input type="hidden" name="id" value="{{ $value->id }}">
-                                            <input type="hidden" name="siswa_id" value="{{ $value->siswa_id }}">
-                                            <input type="hidden" name="kelas_id" value="{{ $value->kelas_id }}">
+                                            <input type="text" class="input-group-text" style="width: 60%" value="{{ $nilai->skor }}" readonly>
+                                            <span class="badge bg-success ms-2">Sudah dinilai</span>
+                                        </div>
+                                    @else
+                                        <form action="{{ url('/guru/nilai') }}" method="POST">
+                                            @csrf
+                                            <h5>Nilai:</h5>
 
-                                            @if (!empty($value->skor))
-                                                <input type="text" class="input-group-text" style="width: 50%" name="skor" value="{{ $value->skor }}">
-                                            @else
-                                                <input type="number" max="100" min="0" class="input-group-text" style="width: 70%" name="skor" required>
+                                            <div class="course__rating-inner d-flex align-items-center gap-2">
+
+                                                <!-- ID tugas_siswa -->
+                                                <input type="hidden" name="tugas_siswa_id" value="{{ $value->id }}">
+                                                
+                                                <!-- ID siswa -->
+                                                <input type="hidden" name="siswa_id" value="{{ $value->siswa_id }}">
+
+                                                <!-- ID kelas -->
+                                                <input type="hidden" name="kelas_id" value="{{ $value->kelas_id }}">
+
+                                                <input type="number" name="skor" min="0" max="100"
+                                                    class="input-group-text" style="width: 70%" placeholder="Isi nilai..."
+                                                    required>
+
                                                 <button type="submit" class="btn btn-outline-success">
                                                     <ion-icon name="checkmark"></ion-icon>
                                                 </button>
-                                            @endif
-                                        </div>
-                                    </form>
+
+                                            </div>
+                                        </form>
+                                    @endif
+
                                 </div>
 
                             </div>

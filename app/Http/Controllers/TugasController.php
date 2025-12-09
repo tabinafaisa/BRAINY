@@ -138,16 +138,30 @@ class TugasController extends Controller
 
     public function nilai(Request $request)
     {
-        $data = [
-            'tugas_siswa_id' => $request->id,
+        $request->validate([
+            'tugas_siswa_id' => 'required',
+            'siswa_id' => 'required',
+            'kelas_id' => 'required',
+            'skor' => 'required|numeric|min:0|max:100',
+        ]);
+
+        // Cegah nilai dobel
+        $cek = Nilai::where('tugas_siswa_id', $request->tugas_siswa_id)->first();
+
+        if ($cek) {
+            return back()->with('error', 'Nilai sudah pernah diinput!');
+        }
+
+        Nilai::create([
+            'tugas_siswa_id' => $request->tugas_siswa_id,
             'siswa_id' => $request->siswa_id,
             'kelas_id' => $request->kelas_id,
             'skor' => $request->skor
-        ];
+        ]);
 
-        Nilai::create($data);
-        return redirect()->back();
+        return back()->with('success', 'Nilai berhasil diberikan!');
     }
+
 
 
     public function download(Request $request)

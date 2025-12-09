@@ -39,7 +39,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/tugas/detail/{id}', [TugasController::class, 'show']);
     Route::delete('/delete/{kelas_id}/{tugas_id}', [TugasController::class, 'destroyTugas']);
     Route::get('/detail/{tugas_id}', [TugasController::class, 'detail']);
-    Route::post('/nilai', [TugasController::class, 'nilai']);
+    Route::post('/guru/nilai', [TugasController::class, 'nilai'])->name('guru.nilai');
     Route::post('/download', [TugasController::class, 'download']);
     Route::resource('/tugas', TugasController::class);
     Route::get('/tugas/siswa/create/{id}', [TugassiswaController::class, 'index']);
