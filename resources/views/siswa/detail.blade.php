@@ -1,56 +1,118 @@
 @extends('template.layout')
 @section('content')
-    <main>
-        @foreach ($siswa as $value)
-            <section class="teacher__area pt-100 pb-90">
-                <div class="d-flex justify-content-center">
-                    <div class="col-xxl-10 col-xl-10 col-lg-10">
-                        <div class="course__sidebar-widget-2 white-bg mb-10">
-                            <div class="container">
-                                <div class="row">
-                                    <div class="col-xxl-12 col-xl-12 col-lg-12">
-                                        <div class="teacher__wrapper">
-                                            <div class="teacher__top d-md-flex align-items-end justify-content-between">
-                                                <div class="teacher__info">
-                                                    <h5>{{ $value->judul }} | {{ $value->nama_siswa }}</h5>
-                                                </div>
-                                                <div class="teacher__follow mb-5">
-                                                    <form action="#fileModal">
-                                                        @csrf
-                                                        <button type="button" class="teacher__follow-btn"
-                                                            data-toggle="modal" data-target="#fileModal">
-                                                            Open File</button>
-                                                    </form>
-                                                </div>
+<main>
+
+    @foreach ($siswa as $value)
+
+        @php
+            // Path asli dalam DB (biasanya: public/uploads/xxxx.jpg)
+            $raw = $value->binary_data;
+
+            // Hapus prefix 'public/'
+            $clean = preg_replace('#^public/#', '', $raw);
+
+            // URL publik untuk preview
+            $fileUrl = Storage::url($clean);
+
+            // Cek ekstensi
+            $ext = strtolower(pathinfo($clean, PATHINFO_EXTENSION));
+
+            $imageExt = ['jpg','jpeg','png','gif','bmp','svg','webp'];
+            $isImage = in_array($ext, $imageExt);
+
+            $modalId = "fileModal_" . $value->id;
+        @endphp
+
+        <section class="teacher__area pt-100 pb-90">
+            <div class="d-flex justify-content-center">
+                <div class="col-xxl-10">
+
+                    <div class="course__sidebar-widget-2 white-bg mb-10">
+
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-xxl-12">
+
+                                    <div class="teacher__wrapper">
+                                        <div class="teacher__top d-md-flex justify-content-between">
+
+                                            <div class="teacher__info">
+                                                <h5>{{ $value->judul }} | {{ $value->nama_siswa }}</h5>
                                             </div>
-                                        </div>
-                                        @if (date('Y-m-d H:i', strtotime($value->created_at)) > date('Y-m-d H:i', strtotime($value->deadline)))
-                                            <div class="alert alert-danger">pengumpulan melewati batas waktu</div>
-                                        @endif
-                                        <div class="teacher__bio">
-                                            <p>{{ $value->deskripsi }}</p>
+
+                                            <div class="teacher__follow mb-4">
+                                                <button type="button"
+                                                    class="teacher__follow-btn"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#{{ $modalId }}">
+                                                    Open File
+                                                </button>
+                                            </div>
+
                                         </div>
                                     </div>
+
+                                    {{-- LATE SUBMISSION --}}
+                                    @if (strtotime($value->created_at) > strtotime($value->deadline))
+                                        <div class="alert alert-danger">
+                                            Pengumpulan melewati batas waktu
+                                        </div>
+                                    @endif
+
+                                    <div class="teacher__bio">
+                                        <p>{{ $value->deskripsi }}</p>
+                                    </div>
+
                                 </div>
                             </div>
                         </div>
+
                     </div>
+
                 </div>
-                <div class="modal fade" id="fileModal" tabindex="-1" aria-labelledby="modal-dialog modal-dialog-centered"
-                    aria-hidden="true">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                                <img src="{{ Storage::url($value->binary_data) }}" alt="File"
-                                    style="width: 100%; height: auto;">
-                            </div>
+            </div>
+
+            {{-- MODAL PREVIEW FILE --}}
+            <div class="modal fade" id="{{ $modalId }}" tabindex="-1">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content">
+
+                        <div class="modal-header">
+                            <h5 class="modal-title">File Tugas</h5>
+                            <button type="button" class="close" data-bs-dismiss="modal"></button>
                         </div>
+
+                        <div class="modal-body text-center">
+
+                            {{-- PREVIEW GAMBAR --}}
+                            @if ($isImage)
+                                <img src="{{ $fileUrl }}" class="img-fluid" style="max-height:400px; object-fit:contain;">
+
+
+                            {{-- PREVIEW PDF --}}
+                            @elseif ($ext === 'pdf')
+                                <iframe src="{{ $fileUrl }}" style="width:100%; height:500px; border:0;"></iframe>
+
+
+                            {{-- FILE TIDAK BISA DI-PREVIEW --}}
+                            @else
+                                <p class="mb-3">Preview tidak tersedia untuk tipe file: {{ strtoupper($ext) }}</p>
+
+                                <a href="{{ route('file.download', $value->id) }}"
+                                   class="btn btn-primary">
+                                    Download File
+                                </a>
+                            @endif
+
+                        </div>
+
                     </div>
                 </div>
-            </section>
-        @endforeach
-    </main>
+            </div>
+
+        </section>
+
+    @endforeach
+
+</main>
 @endsection

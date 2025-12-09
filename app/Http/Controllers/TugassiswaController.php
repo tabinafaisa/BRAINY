@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Tugassiswa;
 use App\Models\Siswa;
 use App\Models\Tugas;
@@ -52,5 +53,36 @@ class TugassiswaController extends Controller
         return view('/siswa/detail', ['siswa' => $siswa]);
     }
 
+    public function view($id)
+    {
+        $file = Tugassiswa::findOrFail($id);
 
+        $path = preg_replace('#^public/#', '', $file->binary_data);
+
+        if (!Storage::disk('public')->exists($path)) {
+            abort(404, 'File tidak ditemukan');
+        }
+
+        $fullPath = storage_path('app/public/' . $path);
+
+        return response()->file($fullPath);
+    }
+
+
+    public function download($id)
+    {
+        $file = Tugassiswa::findOrFail($id);
+
+        $path = preg_replace('#^public/#', '', $file->binary_data);
+
+        if (!Storage::disk('public')->exists($path)) {
+            abort(404, 'File tidak ditemukan');
+        }
+
+        $fullPath = storage_path('app/public/' . $path);
+
+        return response()->download($fullPath, basename($path));
+    }
+
+    
 }

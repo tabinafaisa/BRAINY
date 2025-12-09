@@ -11,27 +11,36 @@
                                 <div class="postbox__item transition-3 mb-70">
                                     <div class="postbox__thumb m-img">
                                         @php
-                                            $imageExtensions = ['jpg', 'jpeg', 'gif', 'png', 'bmp', 'svg', 'svgz', 'cgm', 'djv', 'djvu', 'ico', 'ief', 'jpe', 'pbm', 'pgm', 'pnm', 'ppm', 'ras', 'rgb', 'tif', 'tiff', 'wbmp', 'xbm', 'xpm', 'xwd'];
+                                            // Path asli dari DB
+                                            $raw = $value->binary_data;
 
-                                            $explodeImage = explode('.', Storage::url($value->binary_data));
-                                            $extension = end($explodeImage);
+                                            // Hapus prefix public/
+                                            $clean = preg_replace('#^public/#', '', $raw);
 
-                                            if (in_array($extension, $imageExtensions)) {
-                                                // Is image
-                                                $check = 'gambar';
-                                            } else {
-                                                // Is not image
-                                                $check = 'file';
-                                            }
+                                            // URL untuk ditampilkan
+                                            $fileUrl = Storage::url($clean);
+
+                                            $ext = strtolower(pathinfo($clean, PATHINFO_EXTENSION));
+                                            $imageExt = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp'];
+                                            $isImage = in_array($ext, $imageExt);
                                         @endphp
-                                        @if ($check == 'gambar')
-                                            <img src="{{ Storage::url($value->binary_data) }}" alt="{{ $value->nama_file }}">
+
+                                        @if ($isImage)
+                                            {{-- PREVIEW GAMBAR --}}
+                                            <img src="{{ $fileUrl }}" alt="{{ $value->nama_file }}" style="width:100%; height:auto; max-height:400px; object-fit:contain">
+
+                                        @elseif ($ext === 'pdf')
+                                            {{-- PREVIEW PDF --}}
+                                            <iframe src="{{ $fileUrl }}" style="width:100%; height:500px; border:0;"></iframe>
+
                                         @else
-                                            <form action="{{ url('/download') }}" method="post">
-                                                @csrf
-                                                <input type="hidden" name="path" value="{{ $value->binary_data }}">
-                                                <button type="submit" class="btn btn-sm btn-warning">Download File</button>
-                                            </form>
+                                            {{-- FILE LAIN – DOWNLOAD --}}
+                                            <p class="mb-3">File: <strong>{{ strtoupper($ext) }}</strong></p>
+
+                                            <a href="{{ route('tugas.download', $value->id) }}"
+                                            class="btn btn-warning btn-sm">
+                                                Download File
+                                            </a>
                                         @endif
                                     </div>
                                     <div class="postbox__content" style="background-color: white">

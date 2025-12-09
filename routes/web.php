@@ -45,11 +45,16 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/tugas/siswa/create/{id}', [TugassiswaController::class, 'index']);
     Route::post('/tugas/siswa/detail', [TugassiswaController::class, 'create']);
     Route::get('/tugas/detail_all/{kelas_id}', [TugassiswaController::class, 'detail']);
+    Route::get('/file/{id}/download', [TugassiswaController::class, 'download'])->name('file.download');
+    Route::get('/file/{id}/view', [TugassiswaController::class, 'view'])->name('file.view');
     Route::get('/materi/{kelas_id}', [MateriController::class, 'index']);
     Route::get('/materi/create/{kelas_id}', [MateriController::class, 'create']);
     Route::get('/materi/detail/{id}', [MateriController::class, 'show']);
     Route::delete('hapus/{kelas_id}/{materi_id}', [MateriController::class, 'destroyMateri']);
     Route::resource('/materi', MateriController::class);
+    Route::get('/tugas/{id}/download', [TugasController::class, 'downloadTugas'])
+      ->name('tugas.download');
+
 });
 
 Route::middleware(['auth', 'guru'])->group(function () {
@@ -57,6 +62,8 @@ Route::middleware(['auth', 'guru'])->group(function () {
     Route::post('/search', [KelasController::class, 'search']);
     Route::get('/kelas/detail/{kelas_id}', [KelasController::class, 'detail']);
     Route::resource('/kelas', KelasController::class);
+    Route::post('/download', [TugasController::class, 'download']);
+
 });
 
 Route::middleware(['guest'])->group(function () {

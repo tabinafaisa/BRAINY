@@ -118,6 +118,24 @@ class TugasController extends Controller
         return view('tugas/siswa', ['dtugas' => $dtugas]);
     }
 
+    public function detail_all($id)
+    {
+        // ambil tugas siswa sesuai id
+        $tugas = Tugassiswa::select(
+                'tugas_siswa.*',
+                'siswa.nama as nama_siswa',
+                'tugas.judul',
+                'tugas.deadline'
+            )
+            ->join('siswa', 'tugas_siswa.siswa_id', '=', 'siswa.id')
+            ->join('tugas', 'tugas_siswa.tugas_id', '=', 'tugas.id')
+            ->where('tugas.id', $id)
+            ->get();
+
+        return view('siswa.detail', compact('tugas'));
+    }
+
+
     public function nilai(Request $request)
     {
         $data = [
@@ -127,12 +145,45 @@ class TugasController extends Controller
             'skor' => $request->skor
         ];
 
-        $nilai = Nilai::create($data);
+        Nilai::create($data);
         return redirect()->back();
     }
 
+
     public function download(Request $request)
     {
-        return Storage::download($request->path);
+        $request->validate([
+            'filepath' => 'required|string'
+        ]);
+
+        $raw = $request->filepath; // apa yang di DB, misal "public/img/xxx.docx"
+        $clean = preg_replace('#^public/#', '', $raw); // "img/xxx.docx"
+
+        // cek existence di disk 'public' => storage/app/public/<clean>
+        if (!Storage::disk('public')->exists($clean)) {
+            // DEBUG: tampilkan path full supaya gampang trace
+            $full = storage_path('app/public/' . $clean);
+            return back()->with('error', "File tidak ditemukan. Cek: $full");
+        }
+
+        return Storage::disk('public')->download($clean);
     }
+
+    public function downloadTugas($id)
+    {
+        $tugas = Tugas::findOrFail($id);
+
+        // Path dari DB
+        $path = preg_replace('#^public/#', '', $tugas->binary_data);
+
+        if (!Storage::disk('public')->exists($path)) {
+            return back()->with('error', 'File tidak ditemukan!');
+        }
+
+        $fullPath = storage_path('app/public/' . $path);
+
+        return response()->download($fullPath, basename($path));
+    }
+
+
 }
