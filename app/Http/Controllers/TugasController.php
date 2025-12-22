@@ -40,26 +40,51 @@ class TugasController extends Controller
      */
     public function store(Request $request)
     {
-        // return $request;
-        // dd($request->file('file_tugas'));
+
+        if (
+            empty($request->judul) ||
+            empty($request->deskripsi) ||
+            empty($request->deadline) ||
+            !$request->hasFile('file_tugas')
+        ) {
+            return redirect()->back()
+                ->withInput()
+                ->with('notif', [
+                    'status' => false,
+                    'msg' => 'Semua field wajib terisi.'
+                ]);
+        }
+
+        // SIMPAN FILE
         $file = $request->file('file_tugas')->store('public/img');
 
         $data = [
-            'kelas_id' => $request->kelas_id,
-            'judul' => $request->judul,
-            'deskripsi' => $request->deskripsi,
-            'nama_file' => $request->file_tugas,
+            'kelas_id'    => $request->kelas_id,
+            'judul'       => $request->judul,
+            'deskripsi'   => $request->deskripsi,
+            'nama_file'   => $request->file('file_tugas')->getClientOriginalName(),
             'binary_data' => $file,
-            'deadline' => $request->deadline
+            'deadline'    => $request->deadline
         ];
 
         try {
-            $tugas = Tugas::create($data);
+            Tugas::create($data);
         } catch (QueryException $err) {
-            return redirect()->back()->with('notif', ['status' => false, 'msg' => 'gagal menyimpan data']);
+            return redirect()->back()
+                ->withInput()
+                ->with('notif', [
+                    'status' => false,
+                    'msg' => 'Gagal menyimpan data tugas.'
+                ]);
         }
-        return redirect(url('/tugas/' . $request->kelas_id))->with('notif', ['status' => true, 'msg' => 'berhasil menyimpan data']);
+
+        return redirect(url('/tugas/' . $request->kelas_id))
+            ->with('notif', [
+                'status' => true,
+                'msg' => 'Tugas berhasil ditambahkan.'
+            ]);
     }
+
 
     /**
      * Display the specified resource.

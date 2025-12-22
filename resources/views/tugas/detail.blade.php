@@ -72,7 +72,7 @@
                                 @else
                                     <div class=" p-relative d-lg-flex align-items-center">
                                         <a href="{{ url('/detail/' . $value->id) }}"
-                                            class="btn btn-info btn-lg">Diserahkan</a>
+                                            class="btn btn-info btn-lg">Lihat Tugas Siswa</a>
                                     </div>
                                 @endif
                             </div>

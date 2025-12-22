@@ -8,6 +8,7 @@ use App\Models\Materi;
 
 class MateriController extends Controller
 {
+
     /**
      * Display a listing of the resource.
      */
@@ -91,5 +92,30 @@ class MateriController extends Controller
         } else {
             return redirect()->back()->with('error', 'materi tidak ditemukan.');
         }
+    }  
+
+    public function download($id)
+    {
+        $materi = Materi::findOrFail($id);
+
+        // Ambil data binary
+        $binary = $materi->binary_data;
+
+        if (!$binary) {
+            return back()->with('error', 'File tidak ditemukan!');
+        }
+
+        // Deteksi MIME file
+        $finfo = finfo_open();
+        $mime = finfo_buffer($finfo, $binary, FILEINFO_MIME_TYPE);
+        finfo_close($finfo);
+
+        // Gunakan nama file asli
+        $filename = $materi->nama_file ?? 'materi_file';
+
+        return response($binary)
+            ->header('Content-Type', $mime)
+            ->header('Content-Disposition', 'attachment; filename="'.$filename.'"');
     }
+
 }

@@ -27,11 +27,10 @@
                                         @if ($check == 'gambar')
                                             <img src="{{ Storage::url($value->binary_data) }}" alt="{{ $value->nama_file }}">
                                         @else
-                                            <form action="{{ url('/download') }}" method="post">
-                                                @csrf
-                                                <input type="hidden" name="path" value="{{ $value->binary_data }}">
-                                                <button type="submit" class="btn btn-sm btn-warning">Download File</button>
-                                            </form>
+                                            <a href="{{ route('materi.download', $value->id) }}" 
+                                                class="btn btn-sm btn-warning">
+                                                    Download File
+                                                </a>
                                         @endif
                                     </div>
                                     <div class="postbox__content" style="background-color: white">

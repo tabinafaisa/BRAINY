@@ -54,15 +54,19 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('/materi', MateriController::class);
     Route::get('/tugas/{id}/download', [TugasController::class, 'downloadTugas'])
       ->name('tugas.download');
+    Route::get('/materi/download/{id}', [MateriController::class, 'download'])
+      ->name('materi.download');
+    Route::get('/kelas/detail/{kelas_id}', [KelasController::class, 'detail']);
+    Route::post('/download', [TugasController::class, 'download']);
+    Route::get('/materi/{id}/download', [MateriController::class, 'download'])
+    ->name('materi.download');
 
 });
 
 Route::middleware(['auth', 'guru'])->group(function () {
     Route::get('/data/siswa/{kelas_id}', [KelasController::class, 'datasiswa']);
     Route::post('/search', [KelasController::class, 'search']);
-    Route::get('/kelas/detail/{kelas_id}', [KelasController::class, 'detail']);
     Route::resource('/kelas', KelasController::class);
-    Route::post('/download', [TugasController::class, 'download']);
 
 });
 
